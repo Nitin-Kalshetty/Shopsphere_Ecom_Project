@@ -1,0 +1,78 @@
+--postgres
+
+
+CREATE DATABASE shopsphere;
+
+-- Create the correct application role
+CREATE ROLE shopsphere_user WITH LOGIN PASSWORD 'StrongPass@123';
+
+-- Change database ownership
+ALTER DATABASE shopsphere OWNER TO shopsphere_user;
+
+-- Connect to that DB as postgres
+\c shopsphere postgres;
+
+-- Change schema ownership
+ALTER SCHEMA public OWNER TO shopsphere_user;
+
+-- Grant privileges
+GRANT ALL ON SCHEMA public TO shopsphere_user;
+
+
+
+
+CREATE TABLE users (
+    user_id SERIAL PRIMARY KEY,
+    username VARCHAR(100) UNIQUE NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    first_name VARCHAR(100),
+    last_name VARCHAR(100),
+    role VARCHAR(50) DEFAULT 'USER',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+CREATE TABLE contacts (
+    contact_id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL,
+    phone_number VARCHAR(20),
+    alt_email VARCHAR(150),
+    is_primary BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE addresses (
+    address_id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL,
+    street VARCHAR(255),
+    city VARCHAR(100),
+    state VARCHAR(100),
+    postal_code VARCHAR(15),
+    country VARCHAR(100),
+    is_default BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE
+);
+
+
+ALTER TABLE contacts
+ADD COLUMN updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP;
+
+ALTER TABLE addresses
+ADD COLUMN updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP;
+
+ALTER TABLE users ADD CONSTRAINT unique_email UNIQUE (email);
+ALTER TABLE users ADD CONSTRAINT unique_username UNIQUE (username);
+
+alter table contacts add constraint unique_phone unique(phone_number);
+alter table contacts add constraint unique_alt_email unique(alt_email);
+
+
+
+
+swagger-url 
+http://localhost:8081/swagger-ui/index.html
