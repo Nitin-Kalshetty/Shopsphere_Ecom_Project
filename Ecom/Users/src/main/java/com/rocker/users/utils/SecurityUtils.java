@@ -7,6 +7,7 @@ import org.springframework.util.StringUtils;
 
 @Component
 public class SecurityUtils {
+	
 
 	@Autowired
 	private PasswordEncoder passwordEncoder;
@@ -14,4 +15,6 @@ public class SecurityUtils {
 	public String getEncodedPassword(String password) {
 		return StringUtils.hasLength(password) ? passwordEncoder.encode(password) : null;
 	}
+	
+	
 }

@@ -2,7 +2,11 @@ package com.rocker.users.models;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
@@ -24,8 +28,13 @@ import jakarta.validation.constraints.NotNull;
 @Entity
 @Table(name = "users")
 @SuppressWarnings(value = "unused")
-public class User {
-    @Id
+public class User implements UserDetails{
+    /**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	@Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long userId;
 
@@ -205,6 +214,12 @@ public class User {
 
 		public void setAddresses(List<Address> addresses) {
 			this.addresses = addresses;
+		}
+
+		@Override
+		public Collection<? extends GrantedAuthority> getAuthorities() {
+			
+			return List.of();
 		}
 
 }
